@@ -13,11 +13,15 @@ def get_db_type() -> str:
 
 
 def get_sqlite_path() -> str:
-    raw = os.environ.get("SQLITE_PATH", str(BASE_DIR / "smart_planner.db"))
-    p = Path(raw)
-    if not p.is_absolute():
-        p = BASE_DIR / p
-    return str(p)
+    raw = os.environ.get("SQLITE_PATH", "").strip()
+    if raw:
+        p = Path(raw)
+        if not p.is_absolute():
+            p = BASE_DIR / p
+        return str(p)
+    if os.environ.get("VERCEL"):
+        return "/tmp/smart_planner.db"
+    return str(BASE_DIR / "smart_planner.db")
 
 
 class DBConnection:

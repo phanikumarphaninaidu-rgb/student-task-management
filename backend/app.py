@@ -4,6 +4,11 @@ from datetime import date, datetime, timedelta
 import json
 import os
 from pathlib import Path
+import sys
+
+BASE_DIR = Path(__file__).resolve().parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 from dotenv import load_dotenv
 from flask import Flask, g, jsonify, request, send_from_directory
@@ -18,10 +23,9 @@ from ai_engine import (
     predict_priority,
 )
 from auth import create_token, hash_password, require_auth, verify_password
-from db import connect, get_db_type, init_db
+from db import connect, get_db_type, get_sqlite_path, init_db
 from seed_demo import seed_demo_data
 
-BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
 load_dotenv(BASE_DIR / ".env")
@@ -75,6 +79,12 @@ def create_app() -> Flask:
     init_db()
     seed_demo_data()
 
+    @app.before_request
+    def ensure_sqlite_ready():
+        if get_db_type() == "sqlite" and not os.path.exists(get_sqlite_path()):
+            init_db()
+            seed_demo_data()
+
     @app.after_request
     def add_cors_headers(resp):
         resp.headers["Access-Control-Allow-Origin"] = "*"
@@ -97,7 +107,13 @@ def create_app() -> Flask:
 
     @app.get("/<path:filename>")
     def static_files(filename):
-        target = FRONTEND_DIR / filename
+        if filename.startswith("api/"):
+            return jsonify({"error": "Endpoint not found"}), 404
+        target = (FRONTEND_DIR / filename).resolve()
+        try:
+            target.relative_to(FRONTEND_DIR.resolve())
+        except ValueError:
+            return jsonify({"error": "Invalid path"}), 400
         if target.is_file():
             return send_from_directory(FRONTEND_DIR, filename)
         return send_from_directory(FRONTEND_DIR, "index.html")

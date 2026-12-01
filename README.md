@@ -102,3 +102,18 @@ pytest -v
 # or using built-in unittest:
 python -m unittest discover -s tests -v
 ```
+
+---
+
+## Deploying to Vercel
+
+The project includes root [app.py](app.py), [api/index.py](api/index.py), [requirements.txt](requirements.txt), and [vercel.json](vercel.json) so Vercel can run the full Flask API and serve the frontend from the repository root (`.`).
+
+1. Import `phanikumarphaninaidu-rgb/student-task-management` in Vercel with **Root Directory** set to `.` (default).
+2. Add Environment Variables in **Vercel Project Settings → Environment Variables**:
+   - `SECRET_KEY` — any long random secret string
+   - `AI_PROVIDER` — `gemini` (or `openai` / `anthropic`)
+   - `AI_API_KEY` — your AI provider key
+   - `AI_MODEL` — e.g. `gemini-2.0-flash`
+   - *(Optional for persistent cloud database)* `DB_TYPE=mysql`, `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`. If omitted, SQLite runs in `/tmp/smart_planner.db` (ephemeral across serverless cold starts).
+3. Deploy!
