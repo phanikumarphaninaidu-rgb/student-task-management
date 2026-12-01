@@ -1,0 +1,9 @@
+backend/.env
+backend/*.db
+*.db
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+backend/.venv/
+venv/
