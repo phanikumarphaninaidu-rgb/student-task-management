@@ -27,6 +27,8 @@ from db import connect, get_db_type, get_sqlite_path, init_db
 from seed_demo import seed_demo_data
 
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
+if not (FRONTEND_DIR / "index.html").is_file() and (BASE_DIR.parent / "public" / "index.html").is_file():
+    FRONTEND_DIR = BASE_DIR.parent / "public"
 
 load_dotenv(BASE_DIR / ".env")
 
